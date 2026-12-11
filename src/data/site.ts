@@ -9,7 +9,7 @@ export const site = {
   legalName: '[Legal company name]',
   supportEmail: 'info@nibblpay.com',
   applyUrl: 'https://onboarding.nibblpay.com/',
-  docsUrl: 'https://api-docs.nibblpay.com/',
+  docsUrl: '/docs/',
   // Shown as an announcement pill in the hero. Set to null to hide it.
   announcement: null as { label: string; text: string; href: string } | null,
 };
