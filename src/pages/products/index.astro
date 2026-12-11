@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import ServiceIcon from '../../components/ServiceIcon.astro';
+import { products } from '../../data/products';
+---
+<Base title="Products" description="Money in, money out, ID verification and bank account verification, on one platform.">
+  <PageHero eyebrow="Products" title="Get paid, pay out and stay compliant." lead="Four services on one platform: money in, money out, ID verification and bank account verification." center />
+  <section class="wrap section pt-0">
+    <div class="list">
+      {products.map((p) => (
+        <a class="card row" href={`/products/${p.slug}`}>
+          <ServiceIcon kind={p.demo} />
+          <div class="row__copy">
+            <span class="tag">{p.tag}</span>
+            <h2 class="h3">{p.name}</h2>
+            <p class="body">{p.short}</p>
+          </div>
+          <ul class="row__bullets">{p.bullets.map((b) => <li>{b}</li>)}</ul>
+        </a>
+      ))}
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .pt-0 { padding-top: 0; }
+  .list { display: flex; flex-direction: column; gap: 16px; }
+  .row { flex-direction: row; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .row__copy { flex: 1 1 380px; display: flex; flex-direction: column; gap: 8px; }
+  .row__bullets { flex: 0 1 300px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .row__bullets li { font-size: 15px; color: var(--ink-2); }
+  .row__bullets li::before { content: '✓'; color: var(--green-ink); font-weight: 700; margin-right: 8px; }
+</style>

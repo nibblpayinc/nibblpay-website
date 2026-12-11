@@ -1,0 +1,41 @@
+/* Products dropdown in the header */
+.nav-dd { position: relative; display: flex; align-items: center; gap: 2px; }
+.nav-dd__toggle { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; background: none; color: var(--ink-2, #344054); cursor: pointer; border-radius: 6px; }
+.nav-dd__toggle svg { transition: transform 0.2s; }
+.nav-dd__toggle:hover { color: var(--ink, #0b1220); }
+.nav-dd__menu {
+  position: absolute; top: 100%; left: -18px; width: 340px; margin: 0; padding: 8px; list-style: none;
+  background: #fff; border: 1px solid var(--line, #eaecf0); border-radius: 16px;
+  box-shadow: 0 24px 50px -18px rgba(16, 24, 40, 0.28);
+  opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.18s, transform 0.18s, visibility 0.18s; z-index: 60;
+}
+/* Invisible bridge so the menu stays open while the pointer moves down to it */
+.nav-dd__menu::before { content: ''; position: absolute; left: 0; right: 0; top: -18px; height: 18px; }
+.nav-dd { padding: 14px 0; margin: -14px 0; }
+.nav-dd__menu { top: calc(100% + 4px); }
+.nav-dd:hover .nav-dd__menu, .nav-dd:focus-within .nav-dd__menu, .nav-dd.is-open .nav-dd__menu { opacity: 1; visibility: visible; transform: none; }
+.nav-dd:hover .nav-dd__toggle svg, .nav-dd.is-open .nav-dd__toggle svg { transform: rotate(180deg); }
+.nav-dd__menu a { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; color: var(--ink, #0b1220); }
+.nav-dd__menu a:hover, .nav-dd__menu a[aria-current="page"] { background: var(--bg-soft, #f8fafc); }
+.nav-dd__icon { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--green-tint, #e7f8f1); color: var(--green-ink, #0b7a57); display: grid; place-items: center; }
+.nav-dd__menu b { display: block; font-size: 15px; font-weight: 600; color: var(--ink, #0b1220); }
+.nav-dd__menu small { display: block; font-size: 13px; color: var(--muted, #667085); margin-top: 1px; line-height: 1.35; }
+.nav-dd__all { border-top: 1px solid var(--line, #eaecf0); margin-top: 6px; padding-top: 6px; }
+.nav-dd__all a { font-size: 14px; font-weight: 600; color: var(--green-ink, #0b7a57); padding: 10px 12px; }
+.nav-dd__all a:hover { background: none; color: var(--green-deep, #0e9e70); }
+
+@media (max-width: 900px) {
+  .nav-dd { flex-wrap: wrap; padding: 0; margin: 0; }
+  .nav-dd > a { flex: 1; }
+  .nav-dd__toggle { width: 40px; height: 40px; }
+  .nav-dd__menu {
+    position: static; width: 100%; padding: 0 0 8px 4px; border: 0; box-shadow: none; border-radius: 0;
+    opacity: 1; visibility: visible; transform: none; display: none; transition: none;
+  }
+  .nav-dd__menu::before { display: none; }
+  .nav-dd:hover .nav-dd__toggle svg { transform: none; }
+  .nav-dd.is-open .nav-dd__menu { display: block; }
+  .nav-dd.is-open .nav-dd__toggle svg { transform: rotate(180deg); }
+  .nav-dd__menu a { padding: 10px 8px; }
+  .nav-dd__menu b { font-size: 16px; }
+}

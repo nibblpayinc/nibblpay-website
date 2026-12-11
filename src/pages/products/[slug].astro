@@ -1,0 +1,141 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CheckoutDemo from '../../components/CheckoutDemo.astro';
+import FlowDemos from '../../components/FlowDemos.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { products, type Product } from '../../data/products';
+import { methodByKey } from '../../data/methods';
+import { industries } from '../../data/industries';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+const { product } = Astro.props as { product: Product };
+const usedBy = industries.filter((i) => i.products.some((p) => p.slug === product.slug));
+const flowKey = product.demo === 'checkout' ? null : product.demo;
+---
+<Base title={product.name} description={product.intro}>
+  <PageHero eyebrow={product.tag} title={product.headline} lead={product.intro}>
+    <div slot="actions" class="actions">
+      <a class="btn btn--dark" href="/book">Book a demo →</a>
+      <a class="btn btn--light" href={site.applyUrl}>Get approved</a>
+    </div>
+    {!flowKey && <div class="hero-demo"><CheckoutDemo /></div>}
+  </PageHero>
+
+  {flowKey && (
+    <section class="wrap demo">
+      <FlowDemos keys={[flowKey]} />
+    </section>
+  )}
+
+  <section class="wrap section">
+    <div class="grid grid--3">
+      {product.benefits.map((b) => (
+        <div class="benefit">
+          <h2 class="h3">{b.title}</h2>
+          <p class="body">{b.body}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {product.methods.length > 0 && (
+    <section class="wrap section pt-0">
+      <div class="eyebrow">Payment methods</div>
+      <h2 class="h2">Supported methods</h2>
+      <div class="grid grid--3 mt-32">
+        {product.methods.map((m) => {
+          const method = methodByKey(m.key);
+          return (
+            <a class="card method" href={`/payment-methods#${m.key}`}>
+              <h3 class="h3">{method.name}{method.status && <span class="soon">{method.status}</span>}</h3>
+              <p class="body">{m.note}</p>
+              <p class="speed">{method.speed}</p>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  <section class="section section--soft">
+    <div class="wrap">
+      <div class="eyebrow">How it works</div>
+      <h2 class="h2">Three steps.</h2>
+      <ol class="steps">
+        {product.steps.map((s, i) => (
+          <li><span class="steps__n">0{i + 1}</span><h3 class="h3">{s.title}</h3><p class="body">{s.body}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {product.options && (
+    <section class="wrap section">
+      <div class="eyebrow">Pricing</div>
+      <h2 class="h2">Simple per-transaction pricing.</h2>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">Option</th><th scope="col">Detail</th><th scope="col">Price (US$)</th></tr></thead>
+          <tbody>
+            {product.options.map((o) => (
+              <tr><th scope="row">{o.name}</th><td>{o.detail}</td><td>{o.price}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="body note"><a href="/pricing">See all pricing</a> · Volume pricing available.</p>
+    </section>
+  )}
+
+  <section class="wrap section pt-0 bottom">
+    {usedBy.length > 0 && (
+      <div>
+        <div class="eyebrow">Used in</div>
+        <div class="chips">
+          {usedBy.map((i) => <a href={`/industries/${i.slug}`}>{i.name}</a>)}
+        </div>
+      </div>
+    )}
+    <div class="api">
+      <div class="eyebrow">For developers</div>
+      <p class="body">{product.api}</p>
+      <a href="/developers">Explore the API →</a>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .hero-demo { flex: 1 1 400px; display: flex; justify-content: center; }
+  .demo { margin-top: -24px; }
+  .pt-0 { padding-top: 0; }
+  .mt-32 { margin-top: 32px; }
+  .benefit { display: flex; flex-direction: column; gap: 8px; border-top: 2px solid var(--green); padding-top: 20px; }
+  .method { gap: 8px; }
+  .method .h3 { display: flex; align-items: center; gap: 10px; }
+  .soon { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--green-ink); background: var(--green-tint); border-radius: 999px; padding: 3px 10px; }
+  .speed { font-size: 13px; font-weight: 600; color: var(--green-ink); }
+  .steps { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .steps li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+  .steps__n { font-family: var(--mono); font-weight: 700; color: var(--green-ink); }
+  .table-box { margin-top: 32px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  thead th { font-size: 13px; font-weight: 600; color: var(--muted); background: var(--bg-soft); }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+  tbody th { font-weight: 600; }
+  td:last-child { font-weight: 600; white-space: nowrap; }
+  .note { margin-top: 14px; }
+  .bottom { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .chips a { border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 16px; color: var(--ink); font-weight: 500; }
+  .chips a:hover { border-color: var(--green); }
+  .api { display: flex; flex-direction: column; gap: 10px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .api a { font-weight: 600; }
+</style>

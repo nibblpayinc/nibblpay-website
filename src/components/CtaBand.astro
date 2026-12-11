@@ -1,0 +1,30 @@
+---
+interface Props { title?: string; body?: string }
+const {
+  title = 'Talk to the people who make the decisions.',
+  body = "Book 30 minutes with our team. We'll look at your business, your volumes and the products you need.",
+} = Astro.props;
+---
+<section class="wrap section">
+  <div class="cta">
+    <div class="cta__glow" aria-hidden="true"></div>
+    <div class="cta__copy">
+      <h2 class="h2">{title}</h2>
+      <p>{body}</p>
+    </div>
+    <div class="cta__actions">
+      <a class="btn btn--green" href="/book">Book a meeting →</a>
+      <a class="btn btn--ghost-night" href="/contact">Contact us</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { position: relative; overflow: hidden; border-radius: 28px; background: var(--night); color: #fff; padding: 64px 48px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center; justify-content: space-between; }
+  .cta__glow { position: absolute; right: -120px; top: -160px; width: 620px; height: 520px; background: radial-gradient(closest-side, rgba(21, 183, 133, 0.45), transparent); }
+  .cta__copy { position: relative; flex: 1 1 420px; }
+  .cta__copy .h2 { margin: 0; }
+  .cta__copy p { margin-top: 14px; color: var(--night-text); font-size: 18px; line-height: 1.55; max-width: 520px; }
+  .cta__actions { position: relative; display: flex; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 640px) { .cta { padding: 40px 24px; } }
+</style>

@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { industries, type Industry } from '../../data/industries';
+import { productBySlug } from '../../data/products';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return industries.map((industry) => ({ params: { slug: industry.slug }, props: { industry } }));
+}
+const { industry } = Astro.props as { industry: Industry };
+const used = industry.products
+  .map((u) => ({ ...u, product: productBySlug(u.slug) }))
+  .filter((u) => u.product);
+---
+<Base title={`Payments for ${industry.name.toLowerCase()}`} description={industry.problem}>
+  <PageHero eyebrow={industry.name} title={industry.headline} lead={industry.short}>
+    <div slot="actions" class="actions">
+      <a class="btn btn--dark" href="/book">Book a demo →</a>
+      <a class="btn btn--light" href={site.applyUrl}>Get approved</a>
+    </div>
+  </PageHero>
+
+  <section class="wrap section problem">
+    <div>
+      <div class="eyebrow">Why it's hard</div>
+      <h2 class="h2">Why {industry.name.toLowerCase()} businesses get turned away</h2>
+    </div>
+    <p class="lead">{industry.problem}</p>
+  </section>
+
+  {industry.segments && (
+    <section class="wrap section pt-0">
+      <div class="eyebrow">Who it's for</div>
+      <div class="grid grid--4 segs">
+        {industry.segments.map((s) => (
+          <div class="seg"><h3>{s.name}</h3><p class="body">{s.body}</p></div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="section section--soft">
+    <div class="wrap">
+      <div class="eyebrow">What you get</div>
+      <h2 class="h2">Products built for how {industry.name.toLowerCase()} businesses move money.</h2>
+      <div class="grid grid--3 uses">
+        {used.map((u) => (
+          <a class="card" href={`/products/${u.slug}`}>
+            <span class="tag">{u.product!.tag}</span>
+            <h3 class="h3">{u.product!.name}</h3>
+            <p class="body">{u.how}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title={`Let's talk about your ${industry.name.toLowerCase()} business.`} />
+</Base>
+
+<style>
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .pt-0 { padding-top: 0; }
+  .problem { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 48px; align-items: start; }
+  .segs { margin-top: 20px; }
+  .seg { border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .seg h3 { font-size: 18px; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .uses { margin-top: 40px; }
+  .uses .card { gap: 12px; }
+</style>

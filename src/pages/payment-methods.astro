@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { methods } from '../data/methods';
+import { products } from '../data/products';
+---
+<Base title="Payment methods" description="Debit card, ACH and RTP: how your customers pay and get paid.">
+  <PageHero eyebrow="Payment methods" title="Every way your customers pay and get paid." lead="Debit card, ACH and RTP through one account. Use each one where it fits best." center />
+  <section class="wrap section pt-0">
+    <div class="methods">
+      {methods.map((m) => {
+        const usedIn = products.filter((p) => p.methods.some((x) => x.key === m.key));
+        return (
+          <article class="card method" id={m.key}>
+            <div class="method__head">
+              <h2 class="h3">{m.name}</h2>
+              {m.status && <span class="soon">{m.status}</span>}
+            </div>
+            <p class="body">{m.body}</p>
+            <dl class="facts">
+              <div><dt>Speed</dt><dd>{m.speed}</dd></div>
+              <div><dt>Direction</dt><dd>{m.directions.join(' and ')}</dd></div>
+              <div><dt>Good for</dt><dd>{m.uses.join(' · ')}</dd></div>
+            </dl>
+            {usedIn.length > 0 && (
+              <div class="used">{usedIn.map((p) => <a href={`/products/${p.slug}`}>{p.name} →</a>)}</div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  </section>
+  <CtaBand title="Not sure which methods you need?" body="Tell us how your customers pay and get paid, and we'll recommend a setup." />
+</Base>
+<style>
+  .pt-0 { padding-top: 0; }
+  .methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .method { gap: 14px; scroll-margin-top: 96px; }
+  .method__head { display: flex; align-items: center; gap: 12px; }
+  .soon { font-size: 12px; font-weight: 600; color: var(--green-ink); background: var(--green-tint); border-radius: 999px; padding: 3px 10px; }
+  .facts { margin: 4px 0 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  .facts div { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .facts dt { width: 96px; flex: none; font-size: 14px; color: var(--muted); }
+  .facts dd { margin: 0; font-size: 15px; font-weight: 500; }
+  .used { display: flex; gap: 18px; flex-wrap: wrap; font-weight: 600; font-size: 15px; }
+</style>

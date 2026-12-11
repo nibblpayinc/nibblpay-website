@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CodeTabs from '../components/CodeTabs.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../data/site';
+import { products } from '../data/products';
+const quick = [
+  { title: 'Get your sandbox token', body: 'Every request is authenticated with your nptoken header.' },
+  { title: 'Create an identity', body: 'Add the customer you will charge or pay out to.' },
+  { title: 'Add a payment instrument', body: 'Store a card or bank account against the identity.' },
+  { title: 'Move money', body: 'Create a pay-in or payout and listen for the webhook.' },
+];
+---
+<Base title="Developers" description="One REST API for money in, money out, ID verification and bank account verification.">
+  <PageHero eyebrow="Developers" title="One API for money in, money out and verification." lead="A REST API, webhooks for every status change, a full sandbox and idempotent requests by default.">
+    <div slot="actions" class="actions">
+      <a class="btn btn--dark" href={site.docsUrl}>Read the API reference →</a>
+    </div>
+    <div class="code"><CodeTabs /></div>
+  </PageHero>
+  <section class="wrap section">
+    <div class="eyebrow">What you can build</div>
+    <h2 class="h2">Every service, one integration.</h2>
+    <div class="grid grid--4 caps">
+      {products.map((p) => (
+        <a class="card" href={`/products/${p.slug}`}><h3 class="h3">{p.name}</h3><p class="body">{p.api}</p></a>
+      ))}
+    </div>
+  </section>
+  <section class="wrap section pt-0">
+    <div class="eyebrow">Quickstart</div>
+    <h2 class="h2">From sandbox to first payment in four steps.</h2>
+    <ol class="quick">
+      {quick.map((q, i) => <li><span>0{i + 1}</span><h3 class="h3">{q.title}</h3><p class="body">{q.body}</p></li>)}
+    </ol>
+  </section>
+  <section class="wrap section pt-0">
+    <div class="docs">
+      <div><h2 class="h3">Webhooks and sandbox</h2><p class="body">Test every flow in the sandbox, then switch your token to go live. Webhooks tell you the moment a payment, payout or verification changes status.</p></div>
+      <a class="btn btn--dark" href={site.docsUrl}>Read the API docs →</a>
+    </div>
+  </section>
+  <CtaBand title="Want to talk to an engineer?" body="Book time with our team and we'll walk through your integration." />
+</Base>
+<style>
+  .pt-0 { padding-top: 0; }
+  .caps { margin-top: 32px; }
+  .caps .card { gap: 8px; }
+  .docs { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; }
+  .docs > div { flex: 1 1 420px; display: flex; flex-direction: column; gap: 8px; }
+  .actions { margin-top: 12px; }
+  .code { flex: 1 1 480px; min-width: 0; }
+  .quick { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .quick li { border-top: 2px solid var(--green); padding-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .quick span { font-family: var(--mono); font-weight: 700; color: var(--green-ink); }
+</style>

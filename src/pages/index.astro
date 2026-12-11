@@ -1,0 +1,228 @@
+---
+import Base from '../layouts/Base.astro';
+import CheckoutDemo from '../components/CheckoutDemo.astro';
+import FlowDemos from '../components/FlowDemos.astro';
+import CodeTabs from '../components/CodeTabs.astro';
+import CtaBand from '../components/CtaBand.astro';
+import ServiceIcon from '../components/ServiceIcon.astro';
+import { site, stats } from '../data/site';
+import { products } from '../data/products';
+import { methods } from '../data/methods';
+import { industries } from '../data/industries';
+
+const how = [
+  { n: '01', title: 'Apply in minutes', body: "Tell us about your business. We review it against your industry's real risk profile, not a blanket policy." },
+  { n: '02', title: 'Get approved and onboarded', body: 'One team sets up your account, the payment methods you need and your checkout.' },
+  { n: '03', title: 'Start processing', body: 'Accept payments, send payouts and verify customers from day one.' },
+];
+
+const why = [
+  { title: 'Direct access', body: 'Talk to the people who make decisions, not a ticket queue.' },
+  { title: 'Built for your industry', body: "Underwriting that understands your business model and your industry's rules." },
+  { title: 'One team, start to finish', body: 'The same people from application through onboarding and beyond.' },
+];
+---
+<Base>
+  <section class="hero">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="wrap hero__inner">
+      <div class="hero__copy">
+        {site.announcement && (
+          <a class="hero__pill" href={site.announcement.href}>
+            <span>{site.announcement.label}</span>{site.announcement.text} →
+          </a>
+        )}
+        <h1 class="h1">Payment processing for the businesses others <span class="hero__accent">turn away.</span></h1>
+        <p class="lead">{site.description}</p>
+        <div class="hero__actions">
+          <a class="btn btn--dark" href="/book">Book a demo →</a>
+          <a class="btn btn--light" href={site.applyUrl}>Get approved</a>
+        </div>
+        <ul class="check-list">
+          {products.map((p) => <li>{p.name}</li>)}
+        </ul>
+      </div>
+      <div class="hero__demo">
+        <CheckoutDemo />
+        <div class="hero__toast" aria-hidden="true">
+          <span>↗</span>
+          <div><strong>Payout sent · $1,250.00</strong><small>Instant to debit card</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap methods" aria-labelledby="methods-title">
+    <h2 id="methods-title">Accept and send payments with</h2>
+    <ul>
+      {methods.map((m) => (
+        <li><a href={`/payment-methods#${m.key}`}>{m.name}{m.status && <small>{m.status}</small>}</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section section--soft" id="services">
+    <div class="wrap">
+      <div class="eyebrow">What we do</div>
+      <h2 class="h2 narrow">Everything you need to get paid, pay out and stay compliant.</h2>
+      <div class="services mt-44">
+        {products.map((p) => (
+          <a class="card service" href={`/products/${p.slug}`}>
+            <div class="service__top">
+              <ServiceIcon kind={p.demo} />
+              <span class="tag">{p.tag}</span>
+            </div>
+            <h3 class="h3">{p.name}</h3>
+            <p class="body">{p.short}</p>
+            <ul class="service__bullets">{p.bullets.map((b) => <li>{b}</li>)}</ul>
+            <span class="more">Learn more →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="demos">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">See it work</div>
+        <h2 class="h2">Watch a payout, an ID check and a bank check run.</h2>
+      </div>
+      <div class="mt-34"><FlowDemos /></div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="wrap">
+      <div class="eyebrow">How it works</div>
+      <h2 class="h2">From application to processing.</h2>
+      <ol class="how mt-44">
+        {how.map((h) => (
+          <li><span class="how__n">{h.n}</span><h3 class="h3">{h.title}</h3><p class="body">{h.body}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--night" id="industries">
+    <div class="wrap">
+      <div class="split-head">
+        <div>
+          <div class="eyebrow">Industries</div>
+          <h2 class="h2 narrow">Underwritten for your industry, not a blanket high-risk label.</h2>
+        </div>
+        <a class="night-link" href="/industries">All industries →</a>
+      </div>
+      <div class="grid grid--4 mt-44 ind-grid">
+        {industries.map((i) => (
+          <a class="ind" href={`/industries/${i.slug}`}>
+            <strong>{i.name}</strong>
+            <span>{i.short}</span>
+          </a>
+        ))}
+        <a class="ind ind--ask" href="/contact">
+          <strong>Don't see yours?</strong>
+          <span>Tell us about your business. →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">Why NibblPay</div>
+      <h2 class="h2 narrow">Direct access. Not a support queue.</h2>
+      <div class="grid grid--3 mt-44">
+        {why.map((w) => (
+          <div class="why"><h3 class="h3">{w.title}</h3><p class="body">{w.body}</p></div>
+        ))}
+      </div>
+      <dl class="stats">
+        {stats.map((s) => (
+          <div><dt>{s.label}</dt><dd>{s.value}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="developers">
+    <div class="wrap dev">
+      <div class="dev__copy">
+        <div class="eyebrow">For developers</div>
+        <h2 class="h2">One API for every payment.</h2>
+        <p class="lead mt-16">Money in, money out and verification through a single REST API, with webhooks and a full sandbox.</p>
+        <a class="btn btn--dark mt-26" href="/developers">Explore the API →</a>
+      </div>
+      <div class="dev__code"><CodeTabs /></div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .mt-16 { margin-top: 16px; } .mt-26 { margin-top: 26px; } .mt-34 { margin-top: 34px; } .mt-44 { margin-top: 44px; }
+  .center { text-align: center; }
+  .narrow { max-width: 760px; }
+
+  .hero { position: relative; overflow: hidden; }
+  .hero__bg { position: absolute; inset: 0; background:
+    radial-gradient(60% 70% at 85% 20%, rgba(21, 183, 133, 0.32), transparent 70%),
+    radial-gradient(45% 55% at 60% 0%, rgba(56, 189, 248, 0.22), transparent 70%),
+    radial-gradient(40% 50% at 100% 70%, rgba(129, 140, 248, 0.2), transparent 70%),
+    linear-gradient(180deg, #f5fbf8, #fff 85%); }
+  .hero__inner { position: relative; display: flex; flex-wrap: wrap; gap: 56px; align-items: center; padding-top: 72px; padding-bottom: 110px; }
+  .hero__copy { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+  .hero__copy .h1 { margin-top: 24px; }
+  .hero__copy .lead { margin-top: 24px; max-width: 560px; }
+  .hero__accent { color: var(--green-deep); }
+  .hero__pill { display: inline-flex; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 8px; font-size: 13px; color: var(--ink-2); }
+  .hero__pill span { background: var(--green-tint); color: var(--green-ink); font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+  .hero__actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 34px 0; }
+  .hero__demo { flex: 1 1 400px; min-width: 0; display: flex; justify-content: center; position: relative; }
+  .hero__toast { position: absolute; right: -6px; bottom: -30px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; display: flex; gap: 12px; align-items: center; box-shadow: 0 20px 40px -10px rgba(16, 24, 40, 0.2); }
+  .hero__toast > span { width: 32px; height: 32px; border-radius: 50%; background: var(--green-tint); color: var(--green-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .hero__toast strong { display: block; font-size: 14px; }
+  .hero__toast small { font-size: 12px; color: var(--muted); }
+  @media (max-width: 860px) { .hero__toast { display: none; } .hero__inner { padding-bottom: 72px; } }
+
+  .methods { padding-bottom: 64px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 28px; }
+  .methods h2 { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+  .methods ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+  .methods a { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; font-size: 16px; font-weight: 700; color: var(--ink); background: #fff; }
+  .methods a:hover { border-color: var(--green); }
+  .methods small { font-size: 11px; font-weight: 600; color: var(--green-ink); background: var(--green-tint); border-radius: 999px; padding: 2px 8px; }
+
+  .services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .service { gap: 12px; padding: 32px; }
+  .service__top { display: flex; align-items: center; justify-content: space-between; }
+  .service__bullets { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .service__bullets li { font-size: 15px; color: var(--ink-2); }
+  .service__bullets li::before { content: '✓'; color: var(--green-ink); font-weight: 700; margin-right: 8px; }
+  .more { color: var(--green-ink); font-weight: 600; font-size: 15px; margin-top: 8px; }
+  @media (max-width: 760px) { .services { grid-template-columns: 1fr; } }
+
+  .how { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .how li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+  .how__n { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--green-ink); }
+
+  .split-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .night-link { color: #3dd6a3; font-weight: 600; }
+  .night-link:hover { color: #6ee7bf; }
+  .ind-grid { gap: 16px; }
+  .ind { display: flex; flex-direction: column; gap: 6px; background: var(--night-2); border: 1px solid var(--night-line); border-radius: 16px; padding: 22px; color: #fff; transition: border-color 0.2s; }
+  .ind:hover { color: #fff; border-color: rgba(61, 214, 163, 0.6); }
+  .ind strong { font-size: 18px; font-weight: 600; }
+  .ind span { font-size: 14px; color: var(--night-text); line-height: 1.5; }
+  .ind--ask { background: transparent; border-style: dashed; }
+
+  .why { border-top: 2px solid var(--green); padding-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; margin: 56px 0 0; }
+  .stats > div { background: #fff; padding: 30px; display: flex; flex-direction: column-reverse; }
+  .stats dt { font-size: 14px; color: var(--body); margin-top: 6px; }
+  .stats dd { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.035em; }
+
+  .dev { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+  .dev__copy { flex: 1 1 380px; display: flex; flex-direction: column; align-items: flex-start; }
+  .dev__code { flex: 1 1 520px; min-width: 0; }
+</style>

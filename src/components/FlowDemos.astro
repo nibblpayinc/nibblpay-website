@@ -1,0 +1,101 @@
+---
+import { demos as allDemos, type Demo } from '../data/demos';
+interface Props { keys?: Demo['key'][] }
+const { keys } = Astro.props;
+const demos = keys ? allDemos.filter((d) => keys.includes(d.key)) : allDemos;
+const id = `fd-${Math.random().toString(36).slice(2, 8)}`;
+---
+<div class="fd" data-flow-demos>
+  {demos.length > 1 && (
+    <div class="pills fd__tabs" role="tablist" aria-label="Demos">
+      {demos.map((d, i) => (
+        <button type="button" role="tab" class="pill" id={`${id}-tab-${i}`} aria-controls={`${id}-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} data-index={i}>{d.label}</button>
+      ))}
+    </div>
+  )}
+  {demos.map((d, i) => (
+    <div class="fd__stage" role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0} data-panel={i}>
+      <div class="fd__copy">
+        <h3 class="h3">{d.title}</h3>
+        <p class="body">{d.body}</p>
+        <button type="button" class="btn btn--dark btn--sm" data-replay>▶ Run demo again</button>
+      </div>
+      <div class="fd__card">
+        <div class="fd__card-head"><span>{d.panel}</span><code>{d.ref}</code></div>
+        <ol class="fd__steps">
+          {d.steps.map(([label, detail], s) => (
+            <li class="fd__step" data-step={s}>
+              <span class="fd__dot" aria-hidden="true">{s + 1}</span>
+              <span class="fd__text"><strong>{label}</strong><span>{detail}</span></span>
+              <span class="fd__time">0.{s + 2}s</span>
+            </li>
+          ))}
+        </ol>
+        <div class="fd__result" aria-live="polite">{d.result}</div>
+      </div>
+    </div>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-flow-demos]').forEach((root) => {
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-panel]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let token = 0;
+    let current = 0;
+    let started = false;
+
+    function play(index: number) {
+      const t = ++token;
+      current = index;
+      tabs.forEach((b, i) => b.setAttribute('aria-selected', String(i === index)));
+      panels.forEach((p, i) => (p.hidden = i !== index));
+      const panel = panels[index];
+      const steps = panel.querySelectorAll<HTMLElement>('.fd__step');
+      const result = panel.querySelector<HTMLElement>('.fd__result')!;
+      steps.forEach((s) => (s.dataset.state = ''));
+      result.classList.remove('is-done');
+      let n = 0;
+      const tick = () => {
+        if (t !== token) return;
+        if (n > 0) steps[n - 1].dataset.state = 'done';
+        if (n < steps.length) { steps[n].dataset.state = 'current'; n++; setTimeout(tick, reduce ? 0 : 850); }
+        else result.classList.add('is-done');
+      };
+      setTimeout(tick, reduce ? 0 : 400);
+    }
+
+    tabs.forEach((b) => b.addEventListener('click', () => play(Number(b.dataset.index))));
+    root.querySelectorAll('[data-replay]').forEach((b) => b.addEventListener('click', () => play(current)));
+    new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && !started) { started = true; play(0); }
+    }, { threshold: 0.3 }).observe(root);
+  });
+</script>
+
+<style>
+  .fd__tabs { justify-content: center; margin-bottom: 30px; }
+  .fd__stage { display: flex; flex-wrap: wrap; gap: 28px; background: linear-gradient(135deg, #f0fbf6, #eef4ff); border: 1px solid var(--line); border-radius: 28px; padding: 44px; }
+  .fd__stage[hidden] { display: none; }
+  .fd__copy { flex: 1 1 320px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .fd__copy .btn { margin-top: 12px; }
+  .fd__card { flex: 1 1 420px; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); }
+  .fd__card-head { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--bg-muted); font-size: 14px; font-weight: 600; }
+  .fd__card-head code { font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--muted); }
+  .fd__steps { list-style: none; margin: 0; padding: 18px 0 0; display: flex; flex-direction: column; gap: 14px; }
+  .fd__step { display: flex; gap: 14px; align-items: center; }
+  .fd__dot { width: 28px; height: 28px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: var(--bg-muted); color: var(--faint); transition: all 0.25s; }
+  .fd__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .fd__text strong { font-size: 15px; font-weight: 600; color: var(--faint); transition: color 0.25s; }
+  .fd__text span { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .fd__time { font-family: var(--mono); font-size: 12px; color: var(--muted); visibility: hidden; }
+  .fd__step[data-state='current'] .fd__dot { background: var(--green-tint); color: var(--green-ink); box-shadow: 0 0 0 4px rgba(21, 183, 133, 0.15); }
+  .fd__step[data-state='current'] strong, .fd__step[data-state='done'] strong { color: var(--ink); }
+  .fd__step[data-state='done'] .fd__dot { background: var(--green); color: #fff; font-size: 0; }
+  .fd__step[data-state='done'] .fd__dot::after { content: '✓'; font-size: 13px; }
+  .fd__step[data-state='done'] .fd__time { visibility: visible; }
+  .fd__result { margin-top: 20px; border-radius: 12px; padding: 14px 16px; font-size: 14px; font-weight: 600; background: var(--bg-soft); color: var(--faint); transition: all 0.3s; }
+  .fd__result.is-done { background: var(--green-tint); color: var(--green-ink); }
+  @media (max-width: 640px) { .fd__stage { padding: 24px; } }
+</style>

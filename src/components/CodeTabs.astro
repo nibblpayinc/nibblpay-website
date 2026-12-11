@@ -1,0 +1,42 @@
+---
+import { codeSamples } from '../data/code';
+const id = `ct-${Math.random().toString(36).slice(2, 8)}`;
+---
+<div class="ct" data-code-tabs>
+  <div class="ct__bar" role="tablist" aria-label="Code samples">
+    {codeSamples.map((c, i) => (
+      <button type="button" role="tab" id={`${id}-t${i}`} aria-controls={`${id}-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} data-index={i}>{c.label}</button>
+    ))}
+    <button type="button" class="ct__copy" data-copy>Copy</button>
+  </div>
+  {codeSamples.map((c, i) => (
+    <pre role="tabpanel" id={`${id}-p${i}`} aria-labelledby={`${id}-t${i}`} hidden={i !== 0}><code>{c.code}</code></pre>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-code-tabs]').forEach((root) => {
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const panels = root.querySelectorAll<HTMLElement>('[role="tabpanel"]');
+    tabs.forEach((b, i) => b.addEventListener('click', () => {
+      tabs.forEach((x, j) => x.setAttribute('aria-selected', String(i === j)));
+      panels.forEach((p, j) => (p.hidden = i !== j));
+    }));
+    const copy = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+    copy.addEventListener('click', async () => {
+      const visible = [...panels].find((p) => !p.hidden);
+      try { await navigator.clipboard.writeText(visible?.textContent ?? ''); copy.textContent = 'Copied'; }
+      catch { copy.textContent = 'Press Ctrl+C'; }
+      setTimeout(() => (copy.textContent = 'Copy'), 1500);
+    });
+  });
+</script>
+
+<style>
+  .ct { background: var(--night); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 60px -25px rgba(16, 24, 40, 0.45); }
+  .ct__bar { display: flex; gap: 4px; padding: 10px 12px; border-bottom: 1px solid var(--night-line); flex-wrap: wrap; align-items: center; }
+  .ct__bar button { border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; background: transparent; color: var(--night-text); }
+  .ct__bar button[aria-selected='true'] { background: #fff; color: var(--ink); }
+  .ct__bar .ct__copy { margin-left: auto; font-weight: 500; }
+  .ct pre { margin: 0; padding: 22px; font-family: var(--mono); font-size: 13.5px; line-height: 1.7; color: #d0d5dd; white-space: pre-wrap; min-height: 260px; overflow-x: auto; }
+</style>

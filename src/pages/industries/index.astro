@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { industries } from '../../data/industries';
+---
+<Base title="Industries" description="Payment processing for gaming, nutraceuticals, CBD, debt relief, skincare, fitness, info products, online pharmacy and telehealth.">
+  <PageHero eyebrow="Industries" title="Built for the industries other processors turn away." lead="We underwrite each industry on its real risk profile, not a blanket high-risk label." center />
+  <section class="wrap section">
+    <div class="grid grid--3">
+      {industries.map((i) => (
+        <a class="card ind-card" href={`/industries/${i.slug}`}>
+          <h2 class="h3">{i.name}</h2>
+          <p class="body">{i.short}</p>
+          <span class="more">Learn more →</span>
+        </a>
+      ))}
+      <a class="card ind-card ind-card--ask" href="/contact">
+        <h2 class="h3">Don't see your industry?</h2>
+        <p class="body">Tell us about your business and we'll tell you honestly whether we can help.</p>
+        <span class="more">Contact us →</span>
+      </a>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .ind-card { gap: 10px; }
+  .ind-card .body { flex: 1; }
+  .more { color: var(--green-ink); font-weight: 600; font-size: 14px; margin-top: 8px; }
+  .ind-card--ask { background: var(--bg-soft); border-style: dashed; }
+</style>

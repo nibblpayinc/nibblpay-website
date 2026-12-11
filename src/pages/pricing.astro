@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { products } from '../data/products';
+const priced = products.filter((p) => p.options);
+---
+<Base title="Pricing" description="Transparent pricing for pay-ins, payouts and verification. All prices in US$.">
+  <PageHero eyebrow="Pricing" title="Transparent pricing. No surprises." lead="Per-transaction pricing for pay-ins, payouts and verification. All prices in US$. Volume pricing is available." center />
+  <section class="wrap section pt-0">
+    <div class="grid grid--3">
+      {priced.map((p) => (
+        <div class="card price">
+          <span class="tag">{p.tag}</span>
+          <h2 class="h3">{p.name}</h2>
+          <ul>
+            {p.options!.map((o) => (
+              <li><span><strong>{o.name}</strong><small>{o.detail}</small></span><b>{o.price}</b></li>
+            ))}
+          </ul>
+          <a href={`/products/${p.slug}`} class="more">About {p.name.toLowerCase()} →</a>
+        </div>
+      ))}
+    </div>
+  </section>
+  <CtaBand title="Processing serious volume?" body="Talk to us about volume pricing for your business." />
+</Base>
+<style>
+  .pt-0 { padding-top: 0; }
+  .price { gap: 12px; }
+  .price ul { list-style: none; margin: 8px 0 0; padding: 0; flex: 1; }
+  .price li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .price li span { display: flex; flex-direction: column; }
+  .price strong { font-size: 15px; font-weight: 600; }
+  .price small { font-size: 13px; color: var(--muted); }
+  .price b { font-size: 16px; white-space: nowrap; }
+  .more { font-weight: 600; font-size: 14px; margin-top: 8px; }
+</style>

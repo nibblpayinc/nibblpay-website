@@ -1,0 +1,27 @@
+---
+interface Props { eyebrow?: string; title: string; lead?: string; center?: boolean }
+const { eyebrow, title, lead, center = false } = Astro.props;
+---
+<section class:list={['ph', { 'ph--center': center }]}>
+  <div class="ph__bg" aria-hidden="true"></div>
+  <div class="wrap ph__inner">
+    <div class="ph__copy">
+      {eyebrow && <div class="eyebrow">{eyebrow}</div>}
+      <h1 class="h1">{title}</h1>
+      {lead && <p class="lead">{lead}</p>}
+      <slot name="actions" />
+    </div>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .ph { position: relative; overflow: hidden; }
+  .ph__bg { position: absolute; inset: 0; background: radial-gradient(50% 80% at 90% 10%, rgba(21, 183, 133, 0.22), transparent 70%), radial-gradient(40% 60% at 70% 0%, rgba(56, 189, 248, 0.16), transparent 70%), linear-gradient(180deg, #f5fbf8, #fff 90%); }
+  .ph__inner { position: relative; display: flex; flex-wrap: wrap; gap: 56px; align-items: center; padding-top: 80px; padding-bottom: 88px; }
+  .ph__copy { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .ph__copy .h1 { font-size: clamp(38px, 5vw, 58px); }
+  .ph__copy .lead { max-width: 620px; }
+  .ph--center .ph__copy { align-items: center; text-align: center; }
+  .ph--center .ph__copy .lead { margin: 0 auto; }
+</style>

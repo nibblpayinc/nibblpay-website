@@ -1,0 +1,21 @@
+---
+// Vector redraw of the NibblPay logo with dark text for the light theme.
+// Replace with the official SVG when available (keep the same props).
+interface Props { size?: number; inverse?: boolean }
+const { size = 34, inverse = false } = Astro.props;
+---
+<span class="logo" style={`--logo-size:${size}px`}>
+  <svg width={size} height={size} viewBox="0 0 34 34" aria-hidden="true">
+    <circle cx="17" cy="17" r="17" fill="#15B785" />
+    <circle cx="15.5" cy="18.5" r="6" fill="none" stroke="#fff" stroke-width="2.6" />
+    <circle cx="22.5" cy="10.5" r="2.2" fill="#fff" />
+  </svg>
+  <span class:list={['logo__word', { 'logo__word--inverse': inverse }]}>NibblPay<span class="logo__dot">.</span></span>
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 10px; }
+  .logo__word { font-size: calc(var(--logo-size) * 0.74); font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+  .logo__word--inverse { color: #fff; }
+  .logo__dot { color: var(--green); }
+</style>

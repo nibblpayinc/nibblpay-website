@@ -1,0 +1,61 @@
+# Builds the site on every push to main and publishes the finished files
+# (the dist folder) to the "deploy" branch. Cloudways pulls the "deploy" branch
+# into public_html using its "Deployment via Git" feature.
+#
+# Optional automatic pull: add these repository secrets and Cloudways is told
+# to pull right after each build. Without them, click Pull in Cloudways.
+#   CLOUDWAYS_API_TOKEN  Cloudways > API Integration > Create Access Token
+#   CLOUDWAYS_SERVER_ID  Number in the browser address when the server is open
+#   CLOUDWAYS_APP_ID     Number in the browser address when the application is open
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CW_TOKEN: ${{ secrets.CLOUDWAYS_API_TOKEN }}
+      CW_SERVER_ID: ${{ secrets.CLOUDWAYS_SERVER_ID }}
+      CW_APP_ID: ${{ secrets.CLOUDWAYS_APP_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Publish dist to the deploy branch
+        run: |
+          cd dist
+          git init -q -b deploy
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Build from ${GITHUB_SHA::7}"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" deploy
+
+      - name: Tell Cloudways to pull (optional)
+        if: ${{ env.CW_TOKEN != '' && env.CW_SERVER_ID != '' && env.CW_APP_ID != '' }}
+        run: |
+          curl --fail-with-body -sS -X POST "https://api.cloudways.com/api/v1/git/pull" \
+            -H "Authorization: Bearer $CW_TOKEN" \
+            --data-urlencode "server_id=$CW_SERVER_ID" \
+            --data-urlencode "app_id=$CW_APP_ID" \
+            --data-urlencode "git_url=git@github.com:${GITHUB_REPOSITORY}.git" \
+            --data-urlencode "branch_name=deploy" \
+            --data-urlencode "deploy_path="

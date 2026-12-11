@@ -1,0 +1,151 @@
+---
+// Auto-playing checkout demo: types a card payment, then an ACH payment, on a loop.
+// Purely simulated. No network calls, test values only.
+interface Props { merchant?: string; amount?: string }
+const { merchant = 'Acme Store', amount = '$84.00' } = Astro.props;
+---
+<div class="co" data-checkout-demo aria-label="Simulated checkout demo">
+  <div class="co__head">
+    <span class="co__merchant">Pay {merchant}</span>
+    <span class="co__badge">Demo</span>
+  </div>
+  <div class="co__amount">{amount}</div>
+  <div class="co__tabs" role="tablist" aria-label="Payment method">
+    <button type="button" role="tab" class="co__tab" data-method="card" aria-selected="true">Card</button>
+    <button type="button" role="tab" class="co__tab" data-method="ach" aria-selected="false">Bank (ACH)</button>
+  </div>
+  <div class="co__panel is-active" data-panel="card">
+    <div class="co__label">Card number</div>
+    <div class="co__field"><span class="co__brand">VISA</span><span data-field="card"></span></div>
+    <div class="co__row">
+      <div><div class="co__label">Expiry</div><div class="co__field"><span data-field="exp"></span></div></div>
+      <div><div class="co__label">CVC</div><div class="co__field"><span data-field="cvc"></span></div></div>
+    </div>
+  </div>
+  <div class="co__panel" data-panel="ach">
+    <div class="co__label">Routing number</div>
+    <div class="co__field"><span data-field="routing"></span></div>
+    <div class="co__label">Account number</div>
+    <div class="co__field"><span data-field="account"></span></div>
+    <div class="co__verify" data-verify>Bank account will be verified</div>
+  </div>
+  <div class="co__pay" data-pay data-state="idle" aria-live="polite">
+    <span class="co__pay-idle">Pay {amount}</span>
+    <span class="co__spinner" aria-hidden="true"></span>
+    <span class="co__pay-done">✓ Payment approved</span>
+  </div>
+  <p class="co__foot">Simulated checkout. No real data is processed.</p>
+</div>
+
+<script>
+  const SCRIPTS: Record<string, [string, string][]> = {
+    card: [['card', '4242 4242 4242 4242'], ['exp', '12 / 28'], ['cvc', '123']],
+    ach: [['routing', '110000000'], ['account', '000123456789']],
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-checkout-demo]').forEach((root) => {
+    const tabs = root.querySelectorAll<HTMLButtonElement>('.co__tab');
+    const panels = root.querySelectorAll<HTMLElement>('.co__panel');
+    const pay = root.querySelector<HTMLElement>('[data-pay]')!;
+    const verify = root.querySelector<HTMLElement>('[data-verify]')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let token = 0;
+    let visible = false;
+
+    const wait = (ms: number, t: number) =>
+      new Promise<void>((res, rej) => setTimeout(() => (t === token ? res() : rej('cancel')), ms));
+    const field = (name: string) => root.querySelector<HTMLElement>(`[data-field="${name}"]`)!;
+
+    function setMethod(method: string) {
+      tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.method === method)));
+      panels.forEach((p) => p.classList.toggle('is-active', p.dataset.panel === method));
+    }
+
+    function reset() {
+      pay.dataset.state = 'idle';
+      root.querySelectorAll<HTMLElement>('[data-field]').forEach((f) => (f.textContent = ''));
+      root.querySelectorAll('.co__field').forEach((f) => f.classList.remove('is-focus'));
+      verify.classList.remove('is-ok');
+      verify.textContent = 'Bank account will be verified';
+    }
+
+    async function type(name: string, text: string, t: number) {
+      const el = field(name);
+      const box = el.closest('.co__field')!;
+      box.classList.add('is-focus');
+      if (reduce) el.textContent = text;
+      else for (let i = 1; i <= text.length; i++) { el.textContent = text.slice(0, i); await wait(55, t); }
+      await wait(200, t);
+      box.classList.remove('is-focus');
+    }
+
+    async function run(method: string, t: number) {
+      reset();
+      setMethod(method);
+      await wait(500, t);
+      for (const [name, text] of SCRIPTS[method]) await type(name, text, t);
+      if (method === 'ach') {
+        verify.textContent = 'Verifying bank account…';
+        await wait(900, t);
+        verify.textContent = '✓ Account verified';
+        verify.classList.add('is-ok');
+        await wait(400, t);
+      }
+      pay.dataset.state = 'processing';
+      await wait(1400, t);
+      pay.dataset.state = 'done';
+      await wait(2600, t);
+    }
+
+    async function loop() {
+      const t = ++token;
+      let i = 0;
+      try { while (true) { await run(i++ % 2 ? 'ach' : 'card', t); } } catch { /* cancelled */ }
+    }
+
+    tabs.forEach((b) =>
+      b.addEventListener('click', () => {
+        const t = ++token;
+        run(b.dataset.method!, t).then(() => { if (t === token) loop(); }).catch(() => {});
+      }),
+    );
+
+    new IntersectionObserver((entries) => {
+      const now = entries[0].isIntersecting;
+      if (now && !visible) loop();
+      if (!now) token++;
+      visible = now;
+    }, { threshold: 0.35 }).observe(root);
+  });
+</script>
+
+<style>
+  .co { width: 100%; max-width: 400px; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 26px; box-shadow: 0 40px 80px -20px rgba(16, 24, 40, 0.25), 0 0 0 6px rgba(255, 255, 255, 0.6); }
+  .co__head { display: flex; justify-content: space-between; align-items: center; }
+  .co__merchant { font-size: 15px; color: var(--body); font-weight: 500; }
+  .co__badge { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--green-ink); background: var(--green-tint); border-radius: 6px; padding: 3px 8px; }
+  .co__amount { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; margin: 6px 0 18px; }
+  .co__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--bg-muted); border-radius: 12px; padding: 4px; }
+  .co__tab { border: 0; border-radius: 9px; padding: 9px; font-size: 14px; font-weight: 600; cursor: pointer; background: transparent; color: var(--muted); }
+  .co__tab[aria-selected='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12); }
+  .co__panel { display: none; margin-top: 16px; }
+  .co__panel.is-active { display: block; }
+  .co__label { font-size: 12px; font-weight: 500; color: var(--body); margin: 10px 0 6px; }
+  .co__panel .co__label:first-child { margin-top: 0; }
+  .co__field { height: 46px; display: flex; align-items: center; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); font-family: var(--mono); font-size: 15px; transition: border-color 0.15s, box-shadow 0.15s; }
+  .co__field.is-focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(21, 183, 133, 0.15); }
+  .co__field.is-focus span:last-child::after { content: ''; display: inline-block; width: 1px; height: 16px; margin-left: 1px; vertical-align: middle; background: var(--ink); animation: co-blink 1s steps(1) infinite; }
+  .co__brand { font-family: var(--font); font-size: 11px; font-weight: 800; font-style: italic; color: #1a1f71; margin-right: 10px; }
+  .co__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .co__verify { margin-top: 12px; font-size: 13px; font-weight: 500; border-radius: 8px; padding: 9px 12px; background: var(--bg-muted); color: var(--body); }
+  .co__verify.is-ok { background: var(--green-tint); color: var(--green-ink); }
+  .co__pay { margin-top: 18px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; color: #fff; background: var(--ink); transition: background 0.3s; }
+  .co__pay > * { display: none; }
+  .co__pay[data-state='idle'] .co__pay-idle, .co__pay[data-state='done'] .co__pay-done { display: inline; }
+  .co__pay[data-state='processing'] .co__spinner { display: inline-block; }
+  .co__pay[data-state='done'] { background: var(--green-deep); }
+  .co__spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; animation: co-spin 0.8s linear infinite; }
+  .co__foot { font-size: 12px; color: var(--muted); text-align: center; margin-top: 10px; }
+  @keyframes co-spin { to { transform: rotate(360deg); } }
+  @keyframes co-blink { 50% { opacity: 0; } }
+</style>

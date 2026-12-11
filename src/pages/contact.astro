@@ -1,0 +1,14 @@
+---
+// Placeholder: the Contact us form is the next step of the build.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+---
+<Base title="Contact us">
+  <PageHero eyebrow="Contact us" title="Contact us" lead="Questions about your business, our products or whether NibblPay is the right fit? Our team is here to help." center>
+    <div slot="actions" class="actions">
+      <a class="btn btn--dark" href={`mailto:${site.supportEmail}`}>Email {site.supportEmail}</a>
+    </div>
+  </PageHero>
+</Base>
+<style>.actions { margin-top: 12px; }</style>

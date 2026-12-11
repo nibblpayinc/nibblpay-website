@@ -1,0 +1,14 @@
+---
+// Placeholder: the Book a meeting form is the next step of the build.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+---
+<Base title="Book a meeting">
+  <PageHero eyebrow="Book a meeting" title="Book a meeting" lead="Pick a time that works and we'll walk through your business, your volumes and the products you need." center>
+    <div slot="actions" class="actions">
+      <a class="btn btn--dark" href={`mailto:${site.supportEmail}`}>Email {site.supportEmail}</a>
+    </div>
+  </PageHero>
+</Base>
+<style>.actions { margin-top: 12px; }</style>
